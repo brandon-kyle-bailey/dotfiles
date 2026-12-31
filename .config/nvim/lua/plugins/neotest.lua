@@ -1,17 +1,20 @@
 local function find_jest_config(start_path)
-  local dir = vim.fs.dirname(start_path)
+  local path = vim.fs.normalize(start_path)
+  local stat = vim.uv.fs_stat(path)
+  local dir = stat and stat.type == "directory" and path or vim.fs.dirname(path)
 
   local config_names = {
     "jest.config.ts",
     "jest.config.js",
+    "jest.config.mjs",
+    "jest.config.cjs",
     "jest.config.json",
-
     "jest.unit.config.ts",
     "jest.integration.config.ts",
     "jest.e2e.config.ts",
   }
 
-  while dir and dir ~= "/" do
+  while dir do
     for _, name in ipairs(config_names) do
       local candidate = dir .. "/" .. name
 
@@ -29,55 +32,37 @@ local function find_jest_config(start_path)
     dir = parent
   end
 end
----@diagnostic disable: missing-fields
+
 return {
   {
     "nvim-neotest/neotest",
     dependencies = {
-      "nvim-lua/plenary.nvim",
-      "nvim-treesitter/nvim-treesitter",
-
-      -- Adapters
-      "nvim-neotest/neotest-python",
       "nvim-neotest/neotest-jest",
-      "fredrikaverpil/neotest-golang",
     },
-    config = function()
-      require("neotest").setup({
-        adapters = {
-          -- JavaScript / TypeScript
-          require("neotest-jest")({
-            jestCommand = function(path)
-              local config = find_jest_config(path)
+    opts = function(_, opts)
+      opts.adapters = opts.adapters or {}
 
-              if config then
-                return "npx jest --config " .. config
-              end
+      opts.adapters["neotest-jest"] = {
+        jestCommand = function(path)
+          local config = find_jest_config(path)
 
-              return "npx jest"
-            end,
+          if config then
+            return "npx jest --config " .. vim.fn.shellescape(config)
+          end
 
-            cwd = function(path)
-              local config = find_jest_config(path)
+          return "npx jest"
+        end,
 
-              if config then
-                return vim.fs.dirname(config)
-              end
+        cwd = function(path)
+          local config = find_jest_config(path)
 
-              return vim.fn.getcwd()
-            end,
-          }),
-          -- Python
-          require("neotest-python")({
-            runner = "pytest",
-          }),
+          if config then
+            return vim.fs.dirname(config)
+          end
 
-          -- Go
-          require("neotest-golang")({
-            go_test_args = { "-v", "-count=1" },
-          }),
-        },
-      })
+          return vim.fn.getcwd()
+        end,
+      }
     end,
   },
 }

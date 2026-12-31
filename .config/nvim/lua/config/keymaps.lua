@@ -1,35 +1,44 @@
 -- Keymaps are automatically loaded on the VeryLazy event
--- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
--- Add any additional keymaps here
+-- Default keymaps: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 
--- move 1/2 screen up/down and center vertically
-vim.keymap.set("n", "<C-d>", "<C-d>zz")
-vim.keymap.set("n", "<C-u>", "<C-u>zz")
-vim.keymap.set("n", "j", "jzz")
-vim.keymap.set("n", "k", "kzz")
+-- Move half a screen and center vertically
+vim.keymap.set("n", "<C-d>", "<C-d>zz", { desc = "Scroll down and center" })
+vim.keymap.set("n", "<C-u>", "<C-u>zz", { desc = "Scroll up and center" })
 
--- bind jk to escape action
-vim.keymap.set("i", "jk", "<Esc>")
-vim.api.nvim_set_keymap("i", "jk", "<Esc>", { noremap = false })
+-- Exit insert mode
+vim.keymap.set("i", "jk", "<Esc>", { desc = "Exit insert mode" })
 
--- generate and insert a random uuid after the cursor
+-- Generate and insert a random UUID after the cursor
 vim.keymap.set("n", "<leader>cud", function()
-  local handle = io.popen("uuidgen | tr '[:upper:]' '[:lower:]'")
-  local uuid = handle:read("*a")
-  handle:close()
-  uuid = uuid:gsub("%s+", "")
-  local _, col = unpack(vim.api.nvim_win_get_cursor(0))
-  local line = vim.api.nvim_get_current_line()
-  vim.api.nvim_set_current_line(line:sub(1, col + 1) .. uuid .. line:sub(col + 2))
-end, { desc = "Generate and insert random UUID after cursor" })
+  local uuid = vim.fn.system("uuidgen"):gsub("%s+", ""):lower()
 
--- buffer path copying to clipboard
+  if vim.v.shell_error ~= 0 or uuid == "" then
+    vim.notify("Failed to generate UUID", vim.log.levels.ERROR)
+    return
+  end
+
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+
+  vim.api.nvim_buf_set_text(0, row - 1, col + 1, row - 1, col + 1, { uuid })
+end, { desc = "Generate and insert UUID after cursor" })
+
+-- Copy buffer path to clipboard
+local function copy_buffer_path(path_type)
+  local path = vim.fn.expand(path_type)
+
+  if path == "" then
+    vim.notify("Buffer has no file path", vim.log.levels.WARN)
+    return
+  end
+
+  vim.fn.setreg("+", path)
+  vim.notify("Copied: " .. path)
+end
+
 vim.keymap.set("n", "<leader>cp", function()
-  vim.fn.setreg("+", vim.fn.expand("%"))
-  print("Copied: " .. vim.fn.expand("%"))
-end, { desc = "Copy the relative file path of the in-focus buffer" })
+  copy_buffer_path("%")
+end, { desc = "Copy relative file path" })
 
 vim.keymap.set("n", "<leader>cP", function()
-  vim.fn.setreg("+", vim.fn.expand("%:p"))
-  print("Copied: " .. vim.fn.expand("%:p"))
-end, { desc = "Copy the absolute file path of the in-focus buffer" })
+  copy_buffer_path("%:p")
+end, { desc = "Copy absolute file path" })

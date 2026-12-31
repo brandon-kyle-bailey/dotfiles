@@ -3,7 +3,6 @@
     "lazyvim.plugins.extras.ai.copilot",
     "lazyvim.plugins.extras.coding.blink",
     "lazyvim.plugins.extras.coding.neogen",
-    "lazyvim.plugins.extras.coding.nvim-cmp",
     "lazyvim.plugins.extras.dap.core",
     "lazyvim.plugins.extras.editor.navic",
     "lazyvim.plugins.extras.editor.outline",
@@ -34,7 +33,8 @@
   ],
   "install_version": 8,
   "news": {
-    "NEWS.md": "11866"
+    "NEWS.md": "12201"
   },
   "version": 8
 }
+
