@@ -1,0 +1,22 @@
+# Ignore everything
+*
+
+!.gitignore
+
+# Allow configuration directories
+!.config/
+!.config/nvim/
+!.config/tmux/
+!.config/ghostty/
+
+# Allow their contents
+!.config/nvim/**
+!.config/tmux/**
+!.config/ghostty/**
+
+# Ignore installed tmux plugins
+.config/tmux/plugins/*
+
+# Keep TPM
+!.config/tmux/plugins/tpm/
+!.config/tmux/plugins/tpm/**
