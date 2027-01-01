@@ -2,6 +2,7 @@
 *
 
 !.gitignore
+!.zshrc
 
 # Allow configuration directories
 !.config/
